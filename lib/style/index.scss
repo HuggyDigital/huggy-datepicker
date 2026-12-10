@@ -671,6 +671,14 @@
     width: 100%;
     height: 100%;
   }
+
+  &.with-period-fields {
+    height: auto;
+
+    .#{$namespace}-calendar {
+      padding-bottom: 0;
+    }
+  }
 }
 
 .#{$namespace}-time-header {
@@ -777,5 +785,56 @@
     cursor: not-allowed;
     color: $disabled-color;
     background-color: $disabled-background-color;
+  }
+}
+
+.#{$namespace}-period-fields {
+  display: flex;
+  gap: 24px;
+  padding: 8px 16px 16px;
+}
+
+.#{$namespace}-period-fields-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.#{$namespace}-period-fields-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: $font-color;
+}
+
+.#{$namespace}-period-fields-fields {
+  display: flex;
+  gap: 8px;
+
+  input {
+    box-sizing: border-box;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+    font: inherit;
+  }
+}
+
+.#{$namespace}-period-fields-date {
+  flex: 1;
+  min-width: 0;
+  background-color: #efeff2;
+  color: #757575;
+}
+
+.#{$namespace}-period-fields-time {
+  width: 72px;
+  color: $font-color;
+
+  &.error {
+    border-color: #d32f2f;
   }
 }

@@ -140,7 +140,7 @@ You can also override some of the default locale by `lang`.
 | popup-style                    | popup style                                                           | `object`                                        | —              |
 | popup-class                    | popup classes                                                         |                                                 | —              |
 | show-icon                      | if false, doesn't display any locke icon                              | `boolean`                                       | true           |
-| shortcuts                      | set shortcuts to select                                               | `Array<{text, onClick}>` \| `{customShorcut: boolean, customShorcutText: string, items: Array<{text, onClick}>}` | -              |
+| shortcuts                      | set shortcuts to select                                               | `Array<{text, onClick, duration?}>` \| `{customShorcut: boolean, customShorcutText: string, items: Array<{text, onClick}>}` | -              |
 | shortcuts-calendar-always-open | if false, datepicker is opened only when custom shortcut is selected  | `boolean`                                       | true           |
 | is-custom-selected             | if true, show preset date as a costum value                           | `boolean`                                       | false          |
 | title-format                   | format of the tooltip in calendar cell                                | [token](#token)                                 | 'YYYY-MM-DD'   |
@@ -168,6 +168,7 @@ You can also override some of the default locale by `lang`.
 | max-days-range                 | Sets an array of validation rules for the date range                  | `[{ days?: number, validate?: function, text: string }]` | null           |
 | time-labels                 | shows labels for time-picker columns                  | `object { hour?: string, minute?: string, second?: string }`         | null           |
 | info-fixed-text                       | displays a fixed informational message inside the datepicker | `string`                                      | null           |
+| period-fields                  | with `type="datetime"`, `range` and `confirm`, shows Start/End fields (read-only date, editable `HH:mm` time) instead of the time panel | `{ startLabel?, endLabel?, dateOnlyFormat?, allowFuture? }` | null           |
 
 #### Token
 
