@@ -5,6 +5,8 @@ import { defineVueComponent } from '../vueUtil';
 export interface PeriodFieldsConfig {
   startLabel?: string;
   endLabel?: string;
+  endBeforeStartText?: string;
+  futureText?: string;
   dateOnlyFormat?: string;
   allowFuture?: boolean;
 }
@@ -13,7 +15,7 @@ export interface PeriodFieldsProps {
   value: Date[];
   startLabel: string;
   endLabel: string;
-  errors: boolean[];
+  errors: Array<string | null>;
   formatDate?: (date: Date) => string;
   onTimeChange: (index: 0 | 1, hours: number, minutes: number) => void;
 }

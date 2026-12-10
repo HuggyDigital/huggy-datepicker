@@ -1,4 +1,4 @@
-import { ref, watchEffect } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import { DateTimeBaseProps, datetimeBaseProps } from './DateTime';
 import TimeRange, { TimeRangeProps, timeRangeProps } from '../time/TimeRange';
 import CalendarRange, { CalendarRangeProps, calendarRangeProps } from '../calendar/CalendarRange';
@@ -11,7 +11,7 @@ import PeriodFields, { PeriodFieldsConfig } from './PeriodFields';
 
 export interface PeriodFieldsProps {
   periodFields?: PeriodFieldsConfig;
-  periodFieldsErrors?: boolean[];
+  periodFieldsErrors?: Array<string | null>;
   periodFieldsFormatDate?: (date: Date) => string;
 }
 
@@ -33,6 +33,13 @@ function DateTimeRange(originalProps: DateTimeRangeProps) {
   });
 
   const { openTimePanel, closeTimePanel, timeVisible } = useTimePanelVisible(props);
+
+  // the calendar only marks days, so an end time before the start on the same day must not reset it
+  const calendarValue = computed(() =>
+    props.periodFields && isValidDates(currentValue.value)
+      ? currentValue.value.map((d) => startOfDay(d))
+      : currentValue.value
+  );
 
   // a time counts as user-edited only while the value still holds that exact edit (a shortcut replaces it)
   const editedTimes: Array<number | null> = [null, null];
@@ -98,7 +105,8 @@ function DateTimeRange(originalProps: DateTimeRangeProps) {
     const calendarProp = {
       ...pick(props, calendarRangeProps),
       type: 'date' as const,
-      value: currentValue.value,
+      value: calendarValue.value,
+      anchorEndCalendar: !!props.periodFields,
       ['onUpdate:value']: handleSelect,
     };
     const timeProps = {
@@ -121,7 +129,7 @@ function DateTimeRange(originalProps: DateTimeRangeProps) {
                 value={props.value}
                 startLabel={props.periodFields.startLabel || 'Start'}
                 endLabel={props.periodFields.endLabel || 'End'}
-                errors={props.periodFieldsErrors || [false, false]}
+                errors={props.periodFieldsErrors || [null, null]}
                 formatDate={props.periodFieldsFormatDate}
                 onTimeChange={handlePeriodTimeChange}
               />

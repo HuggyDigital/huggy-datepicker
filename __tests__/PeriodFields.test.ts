@@ -67,12 +67,15 @@ describe('PeriodFields', () => {
     expect(times).toEqual(['08:15', '23:59']);
   });
 
-  it('disables confirm and highlights the end time when the end is not after the start', async () => {
+  it('disables confirm and shows the error when the end is not after the start', async () => {
     await mountPicker({ value: [new Date(2019, 9, 1, 10, 0), new Date(2019, 9, 1, 12, 30)] });
     const endTime = wrapper.findAll('.mx-period-fields-time')[1];
     (endTime.element as HTMLInputElement).value = '09:00';
     await endTime.trigger('change');
     expect(wrapper.findAll('.mx-period-fields-time')[1].classes()).toContain('error');
+    expect(wrapper.find('.mx-footer-warning').text()).toBe('End must be after start');
+    const marked = wrapper.findAll('.mx-table-date td.active').map((td) => td.attributes('title'));
+    expect(marked).toContain('2019-10-01');
     expect(wrapper.find('.mx-datepicker-btn-confirm').attributes('disabled')).toBeDefined();
   });
 
@@ -91,7 +94,9 @@ describe('PeriodFields', () => {
     end.setDate(end.getDate() + 1);
     await mountPicker({
       value: [start, end],
+      periodFields: { futureText: 'No future dates' },
     });
+    expect(wrapper.find('.mx-footer-warning').text()).toBe('No future dates');
     expect(wrapper.findAll('.mx-period-fields-time')[1].classes()).toContain('error');
     expect(wrapper.find('.mx-datepicker-btn-confirm').attributes('disabled')).toBeDefined();
   });
@@ -146,5 +151,12 @@ describe('PeriodFields', () => {
       '01/10/2019',
       '14:49',
     ]);
+  });
+
+  it('shows the previous month on the left when the period fits in one month', async () => {
+    await mountPicker({ value: [new Date(2019, 9, 1, 10, 0), new Date(2019, 9, 5, 12, 30)] });
+    const titles = wrapper.findAll('.mx-calendar-header-label').map((h) => h.text());
+    expect(titles[1]).toContain('Oct');
+    expect(titles[0]).toContain('Sep');
   });
 });

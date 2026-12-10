@@ -347,15 +347,21 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     () => !!props.periodFields && props.range && props.confirm && props.type === 'datetime'
   );
 
-  const periodFieldsErrors = computed<boolean[]>(() => {
+  const periodFieldsErrors = computed<Array<string | null>>(() => {
     const value = currentValue.value;
-    if (!hasPeriodFields.value || !isValidDates(value) || value.length !== 2) return [false, false];
+    if (!hasPeriodFields.value || !isValidDates(value) || value.length !== 2) return [null, null];
     const [start, end] = value;
+    const config = props.periodFields!;
     const now = Date.now();
-    const checkFuture = !props.periodFields!.allowFuture;
+    const futureText = config.futureText || 'Future dates are not allowed';
+    const isFuture = (d: Date) => !config.allowFuture && d.getTime() > now;
     return [
-      checkFuture && start.getTime() > now,
-      end.getTime() <= start.getTime() || (checkFuture && end.getTime() > now),
+      isFuture(start) ? futureText : null,
+      end.getTime() <= start.getTime()
+        ? config.endBeforeStartText || 'End must be after start'
+        : isFuture(end)
+        ? futureText
+        : null,
     ];
   });
 
@@ -522,6 +528,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     const texts = [
       ...(props.infoFixedText ? [props.infoFixedText] : []),
       ...(maxLimitReached.value && isCustom.value ? currentWarningTexts.value : []),
+      ...new Set(periodFieldsErrors.value.filter((t): t is string => !!t)),
     ];
 
     if (texts.length > 0) {
