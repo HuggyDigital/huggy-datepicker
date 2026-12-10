@@ -46,6 +46,21 @@ describe('PeriodFields', () => {
     ]);
   });
 
+  it('uses the date part of format when dateOnlyFormat is not set', async () => {
+    await mountPicker({ format: 'YYYY-MM-DD HH:mm:ss' });
+    const date = wrapper.find('.mx-period-fields-date').element as HTMLInputElement;
+    expect(date.value).toBe('2019-10-01');
+  });
+
+  it('prefers dateOnlyFormat over the format', async () => {
+    await mountPicker({
+      format: 'YYYY-MM-DD HH:mm',
+      periodFields: { dateOnlyFormat: 'DD.MM.YYYY' },
+    });
+    const date = wrapper.find('.mx-period-fields-date').element as HTMLInputElement;
+    expect(date.value).toBe('01.10.2019');
+  });
+
   it('resets the time to 00:00 and 23:59 when new dates are picked', async () => {
     await mountPicker();
     await clickDays(10, 12);

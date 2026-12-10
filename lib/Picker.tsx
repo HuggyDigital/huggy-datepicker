@@ -470,6 +470,10 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   };
   */
 
+  // shortcut: drops everything from the first hour token on, formats with the time before the date are not handled
+  const getDateOnlyFormat = () =>
+    props.periodFields?.dateOnlyFormat || props.format.replace(/[\s,T]*[Hh]{1,2}.*$/, '');
+
   const renderPeriodText = (value: Date | Date[]) => {
     if (!isValidRangeDate(value)) return '';
     const [start, end] = value;
@@ -478,7 +482,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
       start.getMinutes() === 0 &&
       end.getHours() === 23 &&
       end.getMinutes() === 59;
-    const fmt = dateOnly ? props.periodFields?.dateOnlyFormat || 'DD/MM/YYYY' : props.format;
+    const fmt = dateOnly ? getDateOnlyFormat() : props.format;
     return [start, end].map((d) => formatDate(d, fmt)).join(props.separator || ' - ');
   };
 
@@ -513,8 +517,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
       disabledDate: disabledCalendarDate,
       periodFields: hasPeriodFields.value ? props.periodFields : undefined,
       periodFieldsErrors: periodFieldsErrors.value,
-      periodFieldsFormatDate: (d: Date) =>
-        formatDate(d, props.periodFields?.dateOnlyFormat || 'DD/MM/YYYY'),
+      periodFieldsFormatDate: (d: Date) => formatDate(d, getDateOnlyFormat()),
     };
 
     const content = <Component {...pick(componentProps, Component.props)} />;
