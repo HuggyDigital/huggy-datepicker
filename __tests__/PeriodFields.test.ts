@@ -159,4 +159,14 @@ describe('PeriodFields', () => {
     expect(titles[1]).toContain('Oct');
     expect(titles[0]).toContain('Sep');
   });
+
+  it('disables the days beyond the max range after the first day is picked', async () => {
+    await mountPicker({ maxDaysRange: { days: 5, text: 'Up to 5 days' } });
+    await wrapper.find('.mx-table-date td[title="2019-10-10"]').trigger('click');
+    const isDisabled = (title: string) =>
+      wrapper.findAll(`.mx-table-date td[title="${title}"]`)[0].classes().includes('disabled');
+    expect(isDisabled('2019-10-14')).toBe(false);
+    expect(isDisabled('2019-10-15')).toBe(true);
+    expect(isDisabled('2019-10-05')).toBe(true);
+  });
 });

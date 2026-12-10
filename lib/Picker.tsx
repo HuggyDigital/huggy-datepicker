@@ -188,6 +188,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   };
 
   const closePopup = () => {
+    pendingRangeStart.value = null;
     currentValue.value = innerValue.value;
     innerCurrentValue = null;
 
@@ -366,6 +367,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   });
 
   const handleSelect = (val: Date | Date[], type: string) => {
+    pendingRangeStart.value = null;
     if (props.range && Array.isArray(val)) {
       handleSelectMaxLimit(val as [Date, Date]);
     }
@@ -379,8 +381,12 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     }
   };
 
+  // first day of a range being picked; the calendar value is restored right after, so it is kept here
+  const pendingRangeStart = ref<Date | null>(null);
+
   const handleSelectOneDate = (val: any) => {
     setCustomShortcut();
+    pendingRangeStart.value = Array.isArray(val) && isValidDate(val[0]) ? val[0] : null;
     const val2 = currentValue.value;
     currentValue.value = val;
     currentValue.value = val2;
@@ -389,20 +395,10 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   const disabledCalendarDate = (date: Date): boolean => {
     if (props.disabledDate(date)) return true;
 
-    if (!props.range) return false;
-
-    if (Array.isArray(currentValue.value)) {
-      const startDate = currentValue.value[0];
-      const endDate = currentValue.value[1];
-
-      if (startDate && !endDate) {
-        if (!checkRangeValidation(startDate, date).isValid) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    const start = pendingRangeStart.value;
+    if (!props.range || !start) return false;
+    const [from, to] = date < start ? [date, start] : [start, date];
+    return !checkRangeValidation(from, to).isValid;
   };
 
   const handleConfirm = () => {
