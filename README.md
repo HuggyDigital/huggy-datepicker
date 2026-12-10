@@ -57,6 +57,27 @@ $ yarn add @huggydigital/huggy-datepicker
 </template>
 ```
 
+### Period fields
+
+With `type="datetime"`, `range` and `confirm`, `period-fields` replaces the time panel with Start/End fields (read-only date, editable `HH:mm` time).
+
+```html
+<date-picker
+  v-model="period"
+  type="datetime"
+  range
+  confirm
+  :period-fields="{
+    startLabel: 'Start',
+    endLabel: 'End',
+    endBeforeStartText: 'End must be after start',
+    futureText: 'Future dates are not allowed',
+    allowFuture: false,
+  }"
+  :max-days-range="{ days: 30, text: 'Maximum range is 30 days' }"
+></date-picker>
+```
+
 ## Theme
 
 If your project uses SCSS, you can change the default style variables.
