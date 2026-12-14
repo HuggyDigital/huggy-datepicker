@@ -1,3 +1,17 @@
+## [2.0.18](https://github.com/huggydigital/huggy-datepicker/compare/v2.0.17...v2.0.18) (2026-12-10)
+
+
+### Features
+
+* **datetime:** add period fields with editable start/end time ([57cf3c9](https://github.com/huggydigital/huggy-datepicker/commit/57cf3c9faedcb6d1ec7616e0463b41d02b8e1d09))
+
+### Bug Fixes
+
+* **datetime:** show period field errors and previous month calendar ([c51f139](https://github.com/huggydigital/huggy-datepicker/commit/c51f139e714df6bda9496da7b5797f4aaa43b7d6))
+* **picker:** disable days beyond max-days-range after picking the first day ([70912f5](https://github.com/huggydigital/huggy-datepicker/commit/70912f5a4033decddd34a434171442fa7e70db4b))
+
+
+
 ## [2.0.17](https://github.com/huggydigital/huggy-datepicker/compare/v2.0.12...v2.0.17) (2026-09-08)
 
 

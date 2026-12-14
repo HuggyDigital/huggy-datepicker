@@ -31,6 +31,7 @@ export interface CalendarRangeProps
   ['onUpdate:value']?: (v: Date[], type: string) => void;
   selectone?: (value: any) => void;
   selectRange?: (value: number) => void;
+  anchorEndCalendar?: boolean;
 }
 
 const inRange = (date: Date, range: DateRange) => {
@@ -123,7 +124,8 @@ function CalendarRange(originalProps: CalendarRangeProps) {
 
   watchEffect(() => {
     const dates = isValidRangeDate(props.value) ? props.value : defaultValues.value;
-    updateCalendars(dates.slice(0, 2) as DateRange);
+    // anchoring on the end keeps the right calendar on the end month and fills the left with the previous one
+    updateCalendars(dates.slice(0, 2) as DateRange, props.anchorEndCalendar ? 1 : undefined);
   });
 
   const hoveredValue = ref<Date | null>(null);
@@ -171,6 +173,11 @@ function CalendarRange(originalProps: CalendarRangeProps) {
   };
 }
 
-export const calendarRangeProps = [...calendarProps, 'selectone', 'selectRange'];
+export const calendarRangeProps = [
+  ...calendarProps,
+  'selectone',
+  'selectRange',
+  'anchorEndCalendar',
+];
 
 export default defineVueComponent(CalendarRange, calendarRangeProps);

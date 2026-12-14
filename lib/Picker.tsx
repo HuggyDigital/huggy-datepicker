@@ -14,7 +14,7 @@ import {
   TimeLabels,
   Valuetype,
 } from './type';
-import { isValidDate } from './util/date';
+import { isValidDate, isValidDates, isValidRangeDate, startOfDay } from './util/date';
 import { defineVueComponent, keys, withDefault } from './vueUtil';
 import TimeRange from './time/TimeRange';
 import DateTimeRange from './datetime/DateTimeRange';
@@ -22,6 +22,7 @@ import CalendarRange from './calendar/CalendarRange';
 import TimePanel from './time/TimePanel';
 import DateTime from './datetime/DateTime';
 import Calendar from './calendar/Calendar';
+import { PeriodFieldsConfig } from './datetime/PeriodFields';
 
 export interface RangeValidationConfig {
   days?: number;
@@ -46,13 +47,14 @@ export interface PickerBaseProps {
   inline?: boolean;
   cancel?: boolean;
   cancelText?: string;
-  shortcuts?: Array<{ text: string; onClick: () => Date | Date[] }> | any;
+  shortcuts?: Array<{ text: string; onClick: () => Date | Date[]; duration?: number }> | any;
   isCustomSelected?: boolean;
   shortcutsCalendarAlwaysOpen?: boolean;
   columnCalendar?: boolean;
   titleFormat?: string;
   maxDaysRange?: RangeValidationConfig[] | RangeValidationConfig;
   infoFixedText?: string;
+  periodFields?: PeriodFieldsConfig;
   timeLabels?: TimeLabels;
   disabledDate?: (v: Date) => boolean;
   disabledTime?: (v: Date) => boolean;
@@ -168,6 +170,10 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
         return `${item.getDate()}/${item.getMonth()}/${item.getFullYear()}`;
       });
       return shortcutsComputed.value.findIndex((shortcut: any) => {
+        if (typeof shortcut.duration === 'number' && (currentValue.value as Date[]).length === 2) {
+          const [start, end] = currentValue.value as Date[];
+          return Math.abs(end.getTime() - start.getTime() - shortcut.duration) <= 60000;
+        }
         const formatedShortcutValue = shortcut.onClick()
           ? shortcut.onClick().map((item: any) => {
               return `${item.getDate()}/${item.getMonth()}/${item.getFullYear()}`;
@@ -182,6 +188,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   };
 
   const closePopup = () => {
+    pendingRangeStart.value = null;
     currentValue.value = innerValue.value;
     innerCurrentValue = null;
 
@@ -305,7 +312,9 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     const errors: string[] = [];
     for (const rule of rules) {
       if (typeof rule.days === 'number') {
-        const diffDays = Math.ceil((endDate.getTime() - startDate.getTime()) / 86400000) + 1;
+        const diffDays =
+          Math.round((startOfDay(endDate).getTime() - startOfDay(startDate).getTime()) / 86400000) +
+          1;
         if (diffDays > rule.days) {
           errors.push(rule.text);
         }
@@ -335,7 +344,30 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     currentWarningTexts.value = errorTexts;
   };
 
+  const hasPeriodFields = computed(
+    () => !!props.periodFields && props.range && props.confirm && props.type === 'datetime'
+  );
+
+  const periodFieldsErrors = computed<Array<string | null>>(() => {
+    const value = currentValue.value;
+    if (!hasPeriodFields.value || !isValidDates(value) || value.length !== 2) return [null, null];
+    const [start, end] = value;
+    const config = props.periodFields!;
+    const now = Date.now();
+    const futureText = config.futureText || 'Future dates are not allowed';
+    const isFuture = (d: Date) => !config.allowFuture && d.getTime() > now;
+    return [
+      isFuture(start) ? futureText : null,
+      end.getTime() <= start.getTime()
+        ? config.endBeforeStartText || 'End must be after start'
+        : isFuture(end)
+        ? futureText
+        : null,
+    ];
+  });
+
   const handleSelect = (val: Date | Date[], type: string) => {
+    pendingRangeStart.value = null;
     if (props.range && Array.isArray(val)) {
       handleSelectMaxLimit(val as [Date, Date]);
     }
@@ -349,8 +381,12 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     }
   };
 
+  // first day of a range being picked; the calendar value is restored right after, so it is kept here
+  const pendingRangeStart = ref<Date | null>(null);
+
   const handleSelectOneDate = (val: any) => {
     setCustomShortcut();
+    pendingRangeStart.value = Array.isArray(val) && isValidDate(val[0]) ? val[0] : null;
     const val2 = currentValue.value;
     currentValue.value = val;
     currentValue.value = val2;
@@ -359,20 +395,10 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   const disabledCalendarDate = (date: Date): boolean => {
     if (props.disabledDate(date)) return true;
 
-    if (!props.range) return false;
-
-    if (Array.isArray(currentValue.value)) {
-      const startDate = currentValue.value[0];
-      const endDate = currentValue.value[1];
-
-      if (startDate && !endDate) {
-        if (!checkRangeValidation(startDate, date).isValid) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    const start = pendingRangeStart.value;
+    if (!props.range || !start) return false;
+    const [from, to] = date < start ? [date, start] : [start, date];
+    return !checkRangeValidation(from, to).isValid;
   };
 
   const handleConfirm = () => {
@@ -393,6 +419,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   const handleSelectShortcut = (evt: any) => {
     if (!props.shortcutsCalendarAlwaysOpen) isCustom.value = false;
     const index = parseInt(evt.currentTarget.getAttribute('data-index'), 10);
+    const previous = shortcutsComputed.value.find((s: any) => s.selected && !s.custom);
     shortcutsComputed.value.forEach((shortcut: any) => {
       shortcut.selected = false;
     });
@@ -402,7 +429,14 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
       if (item.custom) {
         isCustom.value = true;
       }
-      const date = item.onClick();
+      const date = item.custom && hasPeriodFields.value ? previous?.onClick?.() : item.onClick();
+      if (item.custom && hasPeriodFields.value) {
+        if (date) {
+          innerCurrentValue = date;
+          currentValue.value = date;
+        }
+        return;
+      }
       if (date) {
         innerCurrentValue = date;
         if (props.confirm) {
@@ -436,6 +470,22 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
   };
   */
 
+  // shortcut: drops everything from the first hour token on, formats with the time before the date are not handled
+  const getDateOnlyFormat = () =>
+    props.periodFields?.dateOnlyFormat || props.format.replace(/[\s,T]*[Hh]{1,2}.*$/, '');
+
+  const renderPeriodText = (value: Date | Date[]) => {
+    if (!isValidRangeDate(value)) return '';
+    const [start, end] = value;
+    const dateOnly =
+      start.getHours() === 0 &&
+      start.getMinutes() === 0 &&
+      end.getHours() === 23 &&
+      end.getMinutes() === 59;
+    const fmt = dateOnly ? getDateOnlyFormat() : props.format;
+    return [start, end].map((d) => formatDate(d, fmt)).join(props.separator || ' - ');
+  };
+
   const renderContent = (slotProps: SlotProps) => {
     const { prefixClass } = props;
     const componentMap = {
@@ -465,6 +515,9 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
       ...props,
       ...slotProps,
       disabledDate: disabledCalendarDate,
+      periodFields: hasPeriodFields.value ? props.periodFields : undefined,
+      periodFieldsErrors: periodFieldsErrors.value,
+      periodFieldsFormatDate: (d: Date) => formatDate(d, getDateOnlyFormat()),
     };
 
     const content = <Component {...pick(componentProps, Component.props)} />;
@@ -474,6 +527,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     const texts = [
       ...(props.infoFixedText ? [props.infoFixedText] : []),
       ...(maxLimitReached.value && isCustom.value ? currentWarningTexts.value : []),
+      ...new Set(periodFieldsErrors.value.filter((t): t is string => !!t)),
     ];
 
     if (texts.length > 0) {
@@ -565,7 +619,7 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
                 type="button"
                 class={`${prefixClass}-btn ${prefixClass}-datepicker-btn-confirm`}
                 onClick={handleConfirm}
-                disabled={maxLimitReached.value}
+                disabled={maxLimitReached.value || periodFieldsErrors.value.some(Boolean)}
               >
                 {props.confirmText}
               </button>
@@ -602,6 +656,15 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
       >
         <PickerInput
           {...pick(props, pickerInputBaseProps)}
+          renderInputText={hasPeriodFields.value ? renderPeriodText : props.renderInputText}
+          inputAttr={
+            hasPeriodFields.value
+              ? {
+                  size: renderPeriodText(innerCurrentValue || innerValue.value).length || 20,
+                  ...props.inputAttr,
+                }
+              : props.inputAttr
+          }
           value={innerCurrentValue || innerValue.value}
           formatDate={formatDate}
           parseDate={parseDate}
@@ -663,6 +726,7 @@ const pickerbaseProps = keys<PickerBaseProps>()([
   'titleFormat',
   'maxDaysRange',
   'infoFixedText',
+  'periodFields',
   'timeLabels',
   'onOpen',
   'onClose',

@@ -27,6 +27,14 @@ Support to select a date range.
 './demo/Range.vue'
 ```
 
+### Period fields
+
+Select a date range and type the start and end times directly. Requires `type="datetime"`, `range` and `confirm`. Use `max-days-range` to limit the length of the range.
+
+```demo
+'./demo/PeriodFields.vue'
+```
+
 ### DisabledDate & DisabledTime
 
 Disabled part of dates and time by `disabledDate` and `disabledTime` respectively.
