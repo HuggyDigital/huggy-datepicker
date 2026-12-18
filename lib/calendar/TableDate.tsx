@@ -59,7 +59,9 @@ export function TableDate({
   const year = calendar.getFullYear();
   const month = calendar.getMonth();
 
-  const dates = chunk(getCalendar({ firstDayOfWeek, year, month }), 7);
+  const dates = chunk(getCalendar({ firstDayOfWeek, year, month }), 7).filter((row) =>
+    row.some((date) => date.getMonth() === month)
+  );
 
   const formatDate = (date: Date, fmt: string) => {
     return format(date, fmt, { locale: locale.formatLocale });
