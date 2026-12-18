@@ -83,7 +83,8 @@ describe('CalendarPanel', () => {
       },
     });
     const tds = wrapper.findAll('.mx-table-date td');
-    for (let i = 0; i < 42; i++) {
+    expect(tds.length).toBe(35);
+    for (let i = 0; i < tds.length; i++) {
       const td = tds[i];
       const classes = td.classes();
       if (i < 2 || i > 21) {

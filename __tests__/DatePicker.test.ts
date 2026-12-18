@@ -40,6 +40,28 @@ describe('DatePicker', () => {
     expect(getPopupVisible()).toBe(false);
   });
 
+  it('feat: click the input toggles the popup', async () => {
+    wrapper = mount(DatePicker, {
+      props: {
+        appendToBody: false,
+      },
+    });
+    const input = wrapper.find('input');
+
+    await input.trigger('mousedown');
+    await input.trigger('focus');
+    await input.trigger('click');
+    expect(getPopupVisible()).toBe(true);
+
+    await input.trigger('mousedown');
+    await input.trigger('click');
+    expect(getPopupVisible()).toBe(false);
+
+    await input.trigger('mousedown');
+    await input.trigger('click');
+    expect(getPopupVisible()).toBe(true);
+  });
+
   it('prop: open', async () => {
     const mockFn = jest.fn();
     wrapper = mount(DatePicker, {
