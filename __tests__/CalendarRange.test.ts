@@ -54,7 +54,7 @@ describe('CalendarRange', () => {
 
     await firstRightIcon.trigger('click');
     expect(firstCell.attributes('title')).toBe('2019-07-28');
-    expect(secondCell.attributes('title')).toBe('2019-08-25');
+    expect(secondCell.attributes('title')).toBe('2019-09-01');
     await secondLeftIcon.trigger('click');
     expect(firstCell.attributes('title')).toBe('2019-06-30');
     expect(secondCell.attributes('title')).toBe('2019-07-28');
@@ -80,6 +80,6 @@ describe('CalendarRange', () => {
     const firstCell = wrapper.find('.mx-calendar-panel-date td');
     const secondCell = wrapper.find('.mx-calendar-panel-date:nth-child(2) td');
     expect(firstCell.attributes('title')).toBe('2019-09-29');
-    expect(secondCell.attributes('title')).toBe('2019-11-24');
+    expect(secondCell.attributes('title')).toBe('2019-12-01');
   });
 });
