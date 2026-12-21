@@ -1,3 +1,13 @@
+## [2.0.19](https://github.com/huggydigital/huggy-datepicker/compare/v2.0.18...v2.0.19) (2026-12-21)
+
+
+### Bug Fixes
+
+* exclude rows without current month dates from table ([28090db](https://github.com/huggydigital/huggy-datepicker/commit/28090dbf53af00568e29d14cee9e7df0404a544f))
+* handle popup toggle correctly on input click ([0703809](https://github.com/huggydigital/huggy-datepicker/commit/07038099eae7fbe1c14a7573c68568cf043cb9c1))
+
+
+
 ## [2.0.18](https://github.com/huggydigital/huggy-datepicker/compare/v2.0.17...v2.0.18) (2026-12-10)
 
 
