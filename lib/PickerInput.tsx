@@ -33,6 +33,7 @@ export interface PickerInputProps extends PickerInputBaseProps {
   onFocus: () => void;
   onBlur: () => void;
   onClick: () => void;
+  onMousedown?: () => void;
 }
 
 function PickerInput(originalProps: PickerInputProps, { slots }: SetupContext) {
@@ -162,7 +163,11 @@ function PickerInput(originalProps: PickerInputProps, { slots }: SetupContext) {
     };
 
     return (
-      <div class={`${prefixClass}-input-wrapper`} onClick={props.onClick}>
+      <div
+        class={`${prefixClass}-input-wrapper`}
+        onMousedown={props.onMousedown}
+        onClick={props.onClick}
+      >
         {slots.input?.(inputProps) || <input {...inputProps} />}
         {showClearIcon ? (
           <i class={`${prefixClass}-icon-clear`} onClick={handleClear}>
@@ -209,6 +214,7 @@ const pickerInputProps = keys<PickerInputProps>()([
   'onFocus',
   'onBlur',
   'onClick',
+  'onMousedown',
   ...pickerInputBaseProps,
 ]);
 

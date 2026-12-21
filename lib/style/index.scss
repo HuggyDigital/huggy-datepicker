@@ -246,46 +246,87 @@
   align-items: center;
 
   button {
-    border: unset;
-    border-radius: 16px;
-    padding: 6px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 22px;
+    letter-spacing: 0.5px;
     text-align: center;
-    vertical-align: middle;
-    display: inline-block;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
     transition: $transition-btn;
-  }
+    -webkit-tap-highlight-color: transparent;
 
-  .#{$namespace}-datepicker-btn-confirm {
-    background-color: $primary-color;
-    color: #fff;
-    margin-left: auto;
-
-    &:hover {
-      background-color: $persian-blue-300;
+    &:focus-visible {
+      outline: 2px solid $violet-50;
+      outline-offset: 2px;
     }
 
     &:disabled {
-      background-color: #EAE9ED;
-      color: #ABA9B0;
-      cursor: not-allowed;
+      cursor: default;
+    }
+  }
+
+  .#{$namespace}-datepicker-btn-confirm {
+    margin-left: auto;
+    color: #fff;
+    background-color: $violet-70;
+    border-color: transparent;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: #fff;
+        background-color: $violet-40;
+        border-color: transparent;
+      }
     }
 
-    &:active,
-    &:focus-visible {
-      background-color: $persian-blue-700;
+    &:active:not(:disabled) {
+      background-color: $violet-90;
+    }
+
+    &:disabled {
+      color: $neutral-90;
+      background-color: $neutral-30;
     }
   }
 
   .#{$namespace}-datepicker-btn-cancel {
-    border: unset;
-    color: $mine-shaft-400;
-    &:hover {
-      background-color: $mine-shaft-10;
-    }
-    &:active,
+    color: $neutral-150;
+    background-color: transparent;
+    border-color: $neutral-40;
+
     &:focus-visible {
-      background-color: $mine-shaft-30;
-      color: $mine-shaft-700;
+      color: $violet-70;
+      background-color: $neutral-0;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: $violet-70;
+        background-color: $violet-0;
+        border-color: $neutral-30;
+      }
+    }
+
+    &:active:not(:disabled) {
+      color: $violet-100;
+      background-color: $violet-20;
+      border-color: $neutral-40;
+    }
+
+    &:disabled {
+      color: $neutral-90;
+      background-color: $neutral-30;
+      border-color: $neutral-30;
     }
   }
 }

@@ -203,6 +203,24 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
     closePopup();
   };
 
+  let popupOpenOnInputMousedown = false;
+
+  const handleInputMousedown = () => {
+    popupOpenOnInputMousedown = popupVisible.value;
+  };
+
+  const handleInputClick = () => {
+    const shouldClose = popupOpenOnInputMousedown;
+    popupOpenOnInputMousedown = false;
+
+    if (shouldClose) {
+      closePopup();
+      return;
+    }
+
+    openPopup();
+  };
+
   const setCustomShortcut = () => {
     if (shortcutsComputed.value.length > 0) {
       shortcutsComputed.value.forEach((s: any) => {
@@ -670,7 +688,8 @@ function Picker(originalProps: PickerProps, { slots }: SetupContext) {
           parseDate={parseDate}
           disabledDate={disabledDateTime}
           onChange={emitValue}
-          onClick={openPopup}
+          onMousedown={handleInputMousedown}
+          onClick={handleInputClick}
           onFocus={openPopup}
           onBlur={closePopup}
           v-slots={pick(slots, ['icon-calendar', 'icon-clear', 'input'])}
